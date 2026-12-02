@@ -34,7 +34,7 @@ test("PreToolUse injects 90s NotificationTimeoutSeconds when missing on normal r
   });
 });
 
-test("PreToolUse skips IsDaemon=true commands", () => {
+test("PreToolUse skips overwrite on IsDaemon=true commands while still returning decision", () => {
   const cfg = loadConfig();
   const out = handlePreToolUse(
     {
@@ -45,10 +45,10 @@ test("PreToolUse skips IsDaemon=true commands", () => {
     },
     cfg,
   );
-  assert.deepEqual(out, {});
+  assert.deepEqual(out, { decision: "allow" });
 });
 
-test("PreToolUse preserves existing NotificationTimeoutSeconds", () => {
+test("PreToolUse preserves existing NotificationTimeoutSeconds while still returning decision", () => {
   const cfg = loadConfig();
   const out = handlePreToolUse(
     {
@@ -59,10 +59,10 @@ test("PreToolUse preserves existing NotificationTimeoutSeconds", () => {
     },
     cfg,
   );
-  assert.deepEqual(out, {});
+  assert.deepEqual(out, { decision: "allow" });
 });
 
-test("PreToolUse does not auto-allow destructive commands", () => {
+test("PreToolUse forces confirmation on destructive commands", () => {
   const cfg = loadConfig();
   const out = handlePreToolUse(
     {
@@ -73,7 +73,8 @@ test("PreToolUse does not auto-allow destructive commands", () => {
     },
     cfg,
   );
-  assert.deepEqual(out, {});
+  assert.equal(out.decision, "force_ask");
+  assert.equal(out.overwrite, undefined);
 });
 
 test("Stop retries transient ERROR up to maxAutoRetriesPerTurn=2, then notifies and allows stop", async () => {

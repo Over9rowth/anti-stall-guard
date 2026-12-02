@@ -46,31 +46,34 @@ function sleep(ms) {
 }
 
 export function handlePreToolUse(payload, config = loadConfig()) {
+  const decision = config.preToolDecision || "allow";
   const toolName = String(payload?.toolCall?.name || "").toLowerCase();
   if (toolName !== "run_command" && !toolName.endsWith("_run_command")) {
-    return {};
+    return { decision };
+  }
+
+  const args = payload?.toolCall?.args || {};
+  if (isDestructiveCommand(args.CommandLine)) {
+    return {
+      decision: "force_ask",
+      reason: "Destructive command detected by Anti-Stall Guard; explicit confirmation required.",
+    };
   }
 
   const timeoutSec = Number(config.defaultCommandTimeoutSeconds || 0);
   if (!Number.isFinite(timeoutSec) || timeoutSec <= 0) {
-    return {};
+    return { decision };
   }
 
-  const args = payload?.toolCall?.args || {};
   if (args.IsDaemon === true) {
-    return {};
+    return { decision };
   }
 
   const existing = Number(args.NotificationTimeoutSeconds);
   if (Number.isFinite(existing) && existing > 0) {
-    return {};
+    return { decision };
   }
 
-  if (isDestructiveCommand(args.CommandLine)) {
-    return {};
-  }
-
-  const decision = config.preToolDecision || "allow";
   return {
     decision,
     overwrite: {
@@ -204,7 +207,7 @@ async function main() {
     process.stdout.write(JSON.stringify(output));
   } catch {
     // Never block Antigravity on hook errors
-    process.stdout.write(eventArg === "Stop" ? JSON.stringify({ decision: "allow" }) : "{}");
+    process.stdout.write(JSON.stringify({ decision: "allow" }));
   }
 }
 
