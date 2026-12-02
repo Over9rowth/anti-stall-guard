@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "anti-stall-guard",
+  "displayName": "Anti-Stall Guard",
+  "version": "1.0.0",
+  "description": "Prevents silent agent stalls in Antigravity by auto-injecting background command timeout alarms (90s), auto-recovering from transient errors/invocation limits with strict retry caps, and popping up desktop notifications when attention is needed.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Over9rowth",
+    "url": "https://github.com/Over9rowth"
+  },
+  "homepage": "https://github.com/Over9rowth/anti-stall-guard",
+  "repository": "https://github.com/Over9rowth/anti-stall-guard",
+  "license": "MIT",
+  "keywords": [
+    "antigravity",
+    "hooks",
+    "reliability",
+    "anti-stall",
+    "timeout",
+    "retry",
+    "notifications",
+    "watchdog"
+  ]
+}
